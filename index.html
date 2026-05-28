@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Designing Your Life — Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff;
+  --bg-secondary: #f5f4f1;
+  --bg-tertiary: #eceae5;
+  --text: #1a1a18;
+  --text-secondary: #6b6a65;
+  --text-tertiary: #9e9d99;
+  --border: rgba(0,0,0,0.12);
+  --border-secondary: rgba(0,0,0,0.22);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --work: #378ADD;
+  --health: #1D9E75;
+  --play: #BA7517;
+  --love: #D4537E;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a;
+    --bg-secondary: #252523;
+    --bg-tertiary: #2e2e2b;
+    --text: #f0efe9;
+    --text-secondary: #9e9d97;
+    --text-tertiary: #6b6a65;
+    --border: rgba(255,255,255,0.1);
+    --border-secondary: rgba(255,255,255,0.2);
+  }
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg-secondary);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1rem;
+}
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Login */
+.login-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 80vh; text-align: center; padding: 2rem;
+}
+.login-logo {
+  width: 56px; height: 56px; border-radius: 16px;
+  background: var(--bg); border: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin-bottom: 1.5rem;
+}
+.login-title { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+.login-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6; max-width: 280px; }
+.login-input {
+  width: 100%; max-width: 320px; margin-bottom: 10px;
+  padding: 11px 14px; border: 0.5px solid var(--border-secondary);
+  border-radius: var(--radius-md); font-size: 15px;
+  background: var(--bg); color: var(--text); outline: none;
+}
+.login-input:focus { border-color: var(--text-secondary); }
+.login-btn {
+  width: 100%; max-width: 320px; padding: 11px;
+  border: 0.5px solid var(--border-secondary);
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  cursor: pointer; background: var(--bg); color: var(--text);
+  transition: background 0.15s;
+}
+.login-btn:hover { background: var(--bg-tertiary); }
+.msg { font-size: 13px; color: var(--text-secondary); margin-top: 10px; min-height: 20px; }
+.msg.ok { color: #1D9E75; }
+.msg.err { color: #D4537E; }
+
+/* Header */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+  border-bottom: 0.5px solid var(--border);
+}
+.header-title { font-size: 16px; font-weight: 500; }
+.header-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.icon-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-secondary); font-size: 20px; padding: 4px;
+  display: flex; align-items: center;
+}
+.icon-btn:hover { color: var(--text); }
+
+/* Gauges */
+.gauge-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px; margin-bottom: 1rem;
+}
+.gauge-card {
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1rem; cursor: pointer;
+  transition: border-color 0.15s;
+}
+.gauge-card:hover { border-color: var(--border-secondary); }
+.gauge-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+.gauge-arc-wrap { display: flex; justify-content: center; margin-bottom: 4px; }
+.gauge-pct { font-size: 22px; font-weight: 500; text-align: center; margin-bottom: 4px; }
+.gauge-reflection {
+  font-size: 11px; color: var(--text-secondary); text-align: center;
+  line-height: 1.4; min-height: 28px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.gauge-date { font-size: 10px; color: var(--text-tertiary); text-align: center; margin-top: 4px; }
+
+/* Buttons */
+.add-btn {
+  width: 100%; padding: 10px; background: var(--bg-secondary);
+  border: 0.5px solid var(--border-secondary); border-radius: var(--radius-md);
+  font-size: 14px; color: var(--text-secondary); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-bottom: 1rem;
+}
+.add-btn:hover { background: var(--bg-tertiary); }
+.back-btn {
+  background: none; border: none; font-size: 13px; color: var(--text-secondary);
+  cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;
+  margin-bottom: 1rem;
+}
+.back-btn:hover { color: var(--text); }
+.save-btn {
+  width: 100%; padding: 11px; border: 0.5px solid var(--border-secondary);
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 500;
+  cursor: pointer; color: var(--text); background: var(--bg);
+  transition: background 0.15s;
+}
+.save-btn:hover { background: var(--bg-secondary); }
+.save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Detail */
+.area-title { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+.area-subtitle { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+.entry-card {
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px;
+}
+.entry-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.entry-date { font-size: 12px; color: var(--text-secondary); }
+.entry-pct { font-size: 15px; font-weight: 500; }
+.entry-bullets { font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 6px; }
+.entry-reflection {
+  font-size: 13px; font-style: italic; color: var(--text);
+  border-top: 0.5px solid var(--border); padding-top: 6px; margin-top: 4px;
+}
+.entry-actions { display: flex; gap: 8px; margin-top: 8px; }
+.entry-btn {
+  background: none; border: 0.5px solid var(--border);
+  border-radius: var(--radius-md); padding: 4px 10px; font-size: 12px;
+  cursor: pointer; color: var(--text-secondary); display: flex; align-items: center; gap: 4px;
+}
+.entry-btn:hover { border-color: var(--border-secondary); color: var(--text); }
+.entry-btn.danger:hover { border-color: #D4537E; color: #D4537E; }
+
+/* Form */
+.form-section { margin-bottom: 1.25rem; }
+.form-label {
+  font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: block;
+}
+.form-label span { color: var(--text-tertiary); font-size: 11px; }
+textarea {
+  width: 100%; min-height: 90px; resize: vertical; font-size: 14px;
+  padding: 10px 12px; font-family: inherit; border: 0.5px solid var(--border);
+  border-radius: var(--radius-md); background: var(--bg); color: var(--text); outline: none;
+}
+textarea:focus { border-color: var(--border-secondary); }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--text); }
+.slider-val { font-size: 16px; font-weight: 500; min-width: 40px; text-align: right; }
+
+/* Area tabs */
+.area-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+.area-tab {
+  padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border);
+  font-size: 13px; cursor: pointer; background: transparent; color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.area-tab.active {
+  background: var(--bg-secondary); color: var(--text);
+  border-color: var(--border-secondary); font-weight: 500;
+}
+
+/* Nav tabs */
+.nav-tabs {
+  display: flex; gap: 0; border-bottom: 0.5px solid var(--border); margin-bottom: 1.25rem;
+}
+.nav-tab {
+  flex: 1; text-align: center; padding: 8px 4px; font-size: 13px; cursor: pointer;
+  border-bottom: 2px solid transparent; color: var(--text-secondary);
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.nav-tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+
+/* Chat */
+.chat-wrap {
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1rem; margin-bottom: 1rem;
+}
+.chat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.5; }
+.chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+.chat-input-row textarea { min-height: 70px; flex: 1; }
+.chat-send {
+  padding: 0 14px; border: 0.5px solid var(--border-secondary);
+  border-radius: var(--radius-md); font-size: 13px; cursor: pointer;
+  background: transparent; color: var(--text); height: 38px; white-space: nowrap;
+}
+.chat-send:hover { background: var(--bg-secondary); }
+.chat-preview {
+  margin-top: 12px; padding: 10px 12px; background: var(--bg-secondary);
+  border-radius: var(--radius-md); font-size: 13px; line-height: 1.7; display: none;
+}
+.chat-preview.show { display: block; }
+.preview-label {
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 6px;
+  font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.empty-state {
+  text-align: center; padding: 2.5rem 1rem;
+  color: var(--text-secondary); font-size: 14px; line-height: 1.7;
+}
+.check-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 80vh; text-align: center; padding: 2rem;
+}
+.check-icon { font-size: 48px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="screen-login" class="screen active">
+    <div class="login-wrap">
+      <div class="login-logo">🌱</div>
+      <div class="login-title">Designing your life</div>
+      <div class="login-sub">Your dashboard for the four gauges — Work, Health, Play, and Love.</div>
+      <input class="login-input" type="email" id="login-email" placeholder="your@email.com"/>
+      <button class="login-btn" id="login-btn">Send magic link</button>
+      <div class="msg" id="login-msg"></div>
+    </div>
+  </div>
+
+  <div id="screen-check-email" class="screen">
+    <div class="check-wrap">
+      <i class="ti ti-mail check-icon"></i>
+      <div class="login-title">Check your email</div>
+      <div class="login-sub" style="margin-bottom:1.5rem;">We sent a sign-in link to <strong id="check-email-addr"></strong>. Click it to open your dashboard.</div>
+      <button class="login-btn" id="back-to-login">Use a different email</button>
+    </div>
+  </div>
+
+  <div id="screen-dashboard" class="screen">
+    <div class="header">
+      <div>
+        <div class="header-title">Your life gauges</div>
+        <div class="header-sub" id="dash-date"></div>
+      </div>
+      <button class="icon-btn" id="logout-btn" title="Sign out"><i class="ti ti-logout"></i></button>
+    </div>
+    <div class="gauge-grid" id="gauge-grid"></div>
+    <button class="add-btn" id="new-entry-btn"><i class="ti ti-plus"></i> New entry</button>
+  </div>
+
+  <div id="screen-detail" class="screen">
+    <button class="back-btn" id="detail-back"><i class="ti ti-arrow-left"></i> Dashboard</button>
+    <div class="area-title" id="detail-title"></div>
+    <div class="area-subtitle" id="detail-count"></div>
+    <div id="detail-entries"></div>
+  </div>
+
+  <div id="screen-new" class="screen">
+    <button class="back-btn" id="new-back"><i class="ti ti-arrow-left"></i> Dashboard</button>
+    <div class="area-title" style="margin-bottom:4px;">New entry</div>
+    <div class="area-subtitle">Choose an area, then fill in below.</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-manual" onclick="switchNewTab('manual')">Manual</button>
+      <button class="nav-tab" id="tab-chat" onclick="switchNewTab('chat')">Chat with Claude</button>
+    </div>
+    <div id="new-manual-panel">
+      <div class="area-tabs" id="manual-area-tabs"></div>
+      <div class="form-section">
+        <label class="form-label">Observations <span>— one per line</span></label>
+        <textarea id="manual-bullets" placeholder="What's happening in this area?&#10;Add one thought per line."></textarea>
+      </div>
+      <div class="form-section">
+        <label class="form-label">Overall reflection</label>
+        <textarea id="manual-reflection" style="min-height:60px;" placeholder="One sentence summarising how you feel about this area."></textarea>
+      </div>
+      <div class="form-section">
+        <label class="form-label">Gauge — how full is this area? <span id="manual-pct-label">50%</span></label>
+        <div class="slider-row">
+          <input type="range" min="0" max="100" step="1" value="50" id="manual-slider"/>
+          <span class="slider-val" id="manual-slider-val">50%</span>
+        </div>
+      </div>
+      <button class="save-btn" id="manual-save-btn">Save entry</button>
+    </div>
+    <div id="new-chat-panel" style="display:none;">
+      <div class="area-tabs" id="chat-area-tabs"></div>
+      <div class="chat-wrap">
+        <div class="chat-label">Tell me what's going on in this area — I'll parse it into bullets, a reflection, and a gauge % for you to review before saving.</div>
+        <div class="chat-input-row">
+          <textarea id="chat-text" placeholder="e.g. Work has been busy. My manager is supportive but I feel unchallenged. Long hours. Stable but not energised."></textarea>
+          <button class="chat-send" id="chat-send-btn">Parse ↗</button>
+        </div>
+        <div class="chat-preview" id="chat-preview"></div>
+      </div>
+      <button class="save-btn" id="chat-save-btn" disabled>Save entry</button>
+    </div>
+  </div>
+
+  <div id="screen-edit" class="screen">
+    <button class="back-btn" id="edit-back"><i class="ti ti-arrow-left"></i> Back</button>
+    <div class="area-title">Edit entry</div>
+    <div class="area-subtitle" id="edit-area-label" style="margin-bottom:1rem;"></div>
+    <div class="form-section">
+      <label class="form-label">Observations <span>— one per line</span></label>
+      <textarea id="edit-bullets"></textarea>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Overall reflection</label>
+      <textarea id="edit-reflection" style="min-height:60px;"></textarea>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Gauge <span id="edit-pct-label">50%</span></label>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" step="1" value="50" id="edit-slider"/>
+        <span class="slider-val" id="edit-slider-val">50%</span>
+      </div>
+    </div>
+    <button class="save-btn" id="edit-save-btn">Save changes</button>
+  </div>
+
+</div>
+<script>
+const SUPABASE_URL = 'https://ppewmbwrhaaxrzcbhzsw.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwZXdtYndyaGFheHJ6Y2JoenN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NjAzMDQsImV4cCI6MjA5MzUzNjMwNH0.ijyF7G3BobDA-hifWdarvLV7hFCu8ZjoVWsgpIg3BbY';
+
+const AREAS = [
+  { key: 'work',   label: 'Work',   color: '#378ADD' },
+  { key: 'health', label: 'Health', color: '#1D9E75' },
+  { key: 'play',   label: 'Play',   color: '#BA7517' },
+  { key: 'love',   label: 'Love',   color: '#D4537E' }
+];
+
+let currentUser = null;
+let entries = [];
+let currentArea = 'work';
+let editingId = null;
+let chatParsed = null;
+let detailFromArea = null;
+let accessToken = null;
+
+async function sbFetch(path, opts = {}) {
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + (accessToken || SUPABASE_KEY),
+    'Content-Type': 'application/json',
+    ...(opts.prefer ? { 'Prefer': opts.prefer } : {}),
+    ...opts.headers
+  };
+  const res = await fetch(SUPABASE_URL + path, {
+    method: opts.method || 'GET', headers, body: opts.body
+  });
+  if (opts.method === 'DELETE' || res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(JSON.stringify(data));
+  return data;
+}
+
+async function loadEntries() {
+  const data = await sbFetch('/rest/v1/dyl_entries?user_id=eq.' + currentUser.id + '&order=created_at.desc');
+  entries = data || [];
+}
+
+function getLatest(area) { return entries.find(e => e.area === area) || null; }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function drawArc(pct, color, size = 64) {
+  const r = size/2 - 7;
+  const cx = size/2, cy = size/2;
+  const startAngle = -Math.PI * 0.75;
+  const endAngle = Math.PI * 0.75;
+  const totalArc = endAngle - startAngle;
+  const toXY = a => [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  const [sx,sy] = toXY(startAngle);
+  const [ex,ey] = toXY(endAngle);
+  const filled = startAngle + totalArc*(pct/100);
+  const [fx,fy] = toXY(filled);
+  const bgPath = `M ${sx} ${sy} A ${r} ${r} 0 1 1 ${ex} ${ey}`;
+  const largeArc = (totalArc*(pct/100)) > Math.PI ? 1 : 0;
+  const fgPath = pct > 0 ? `M ${sx} ${sy} A ${r} ${r} 0 ${largeArc} 1 ${fx} ${fy}` : '';
+  const trackColor = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <path d="${bgPath}" fill="none" stroke="${trackColor}" stroke-width="5" stroke-linecap="round"/>
+    ${fgPath ? `<path d="${fgPath}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"/>` : ''}
+  </svg>`;
+}
+
+function renderDashboard() {
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-SG', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('gauge-grid').innerHTML = AREAS.map(a => {
+    const e = getLatest(a.key);
+    const pct = e ? e.percentage : 0;
+    return `<div class="gauge-card" onclick="openDetail('${a.key}')">
+      <div class="gauge-label" style="color:${a.color}">${a.label}</div>
+      <div class="gauge-arc-wrap">${drawArc(pct, a.color)}</div>
+      <div class="gauge-pct" style="color:${a.color}">${pct}%</div>
+      <div class="gauge-reflection">${e ? e.reflection : 'No entries yet'}</div>
+      <div class="gauge-date">${e ? formatDate(e.created_at) : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(area) {
+  detailFromArea = area;
+  const a = AREAS.find(x => x.key === area);
+  document.getElementById('detail-title').textContent = a.label;
+  const ae = entries.filter(e => e.area === area);
+  document.getElementById('detail-count').textContent = ae.length + (ae.length === 1 ? ' entry' : ' entries');
+  document.getElementById('detail-entries').innerHTML = ae.length === 0
+    ? `<div class="empty-state">No entries yet for ${a.label}.<br>Add one from the dashboard.</div>`
+    : ae.map(e => `<div class="entry-card">
+        <div class="entry-header">
+          <span class="entry-date">${formatDate(e.created_at)}</span>
+          <span class="entry-pct" style="color:${a.color}">${e.percentage}%</span>
+        </div>
+        <div class="entry-bullets">${(e.bullets||[]).map(b=>`• ${b}`).join('<br>') || '<em>No observations</em>'}</div>
+        <div class="entry-reflection">${e.reflection||''}</div>
+        <div class="entry-actions">
+          <button class="entry-btn" onclick="openEdit('${e.id}')"><i class="ti ti-edit"></i> Edit</button>
+          <button class="entry-btn danger" onclick="deleteEntry('${e.id}')"><i class="ti ti-trash"></i> Delete</button>
+        </div>
+      </div>`).join('');
+  showScreen('detail');
+}
+
+function openEdit(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  editingId = id;
+  const a = AREAS.find(x => x.key === e.area);
+  document.getElementById('edit-area-label').textContent = a.label + ' · ' + formatDate(e.created_at);
+  document.getElementById('edit-bullets').value = (e.bullets||[]).join('\n');
+  document.getElementById('edit-reflection').value = e.reflection||'';
+  document.getElementById('edit-slider').value = e.percentage;
+  document.getElementById('edit-slider-val').textContent = e.percentage + '%';
+  document.getElementById('edit-pct-label').textContent = e.percentage + '%';
+  showScreen('edit');
+}
+
+async function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  await sbFetch('/rest/v1/dyl_entries?id=eq.' + id, { method: 'DELETE' });
+  await loadEntries();
+  openDetail(detailFromArea);
+}
+
+function renderAreaTabs(containerId, active) {
+  document.getElementById(containerId).innerHTML = AREAS.map(a =>
+    `<button class="area-tab ${a.key===active?'active':''}" onclick="selectArea('${containerId}','${a.key}')">${a.label}</button>`
+  ).join('');
+}
+
+function selectArea(containerId, area) {
+  currentArea = area;
+  renderAreaTabs(containerId, area);
+  if (containerId === 'manual-area-tabs') renderAreaTabs('chat-area-tabs', area);
+  else renderAreaTabs('manual-area-tabs', area);
+}
+
+function switchNewTab(tab) {
+  document.getElementById('new-manual-panel').style.display = tab==='manual' ? 'block' : 'none';
+  document.getElementById('new-chat-panel').style.display = tab==='chat' ? 'block' : 'none';
+  document.getElementById('tab-manual').classList.toggle('active', tab==='manual');
+  document.getElementById('tab-chat').classList.toggle('active', tab==='chat');
+}
+
+function openNew() {
+  currentArea = 'work';
+  chatParsed = null;
+  document.getElementById('chat-text').value = '';
+  document.getElementById('chat-preview').className = 'chat-preview';
+  document.getElementById('chat-save-btn').disabled = true;
+  document.getElementById('manual-bullets').value = '';
+  document.getElementById('manual-reflection').value = '';
+  document.getElementById('manual-slider').value = 50;
+  document.getElementById('manual-slider-val').textContent = '50%';
+  document.getElementById('manual-pct-label').textContent = '50%';
+  renderAreaTabs('manual-area-tabs', 'work');
+  renderAreaTabs('chat-area-tabs', 'work');
+  switchNewTab('manual');
+  showScreen('new');
+}
+
+async function saveEntry(area, bullets, reflection, percentage) {
+  await sbFetch('/rest/v1/dyl_entries', {
+    method: 'POST', prefer: 'return=minimal',
+    body: JSON.stringify({ user_id: currentUser.id, area, bullets, reflection, percentage })
+  });
+  await loadEntries();
+  renderDashboard();
+  showScreen('dashboard');
+}
+
+async function updateEntry(id, bullets, reflection, percentage) {
+  await sbFetch('/rest/v1/dyl_entries?id=eq.' + id, {
+    method: 'PATCH', prefer: 'return=minimal',
+    body: JSON.stringify({ bullets, reflection, percentage, updated_at: new Date().toISOString() })
+  });
+  await loadEntries();
+  renderDashboard();
+  if (detailFromArea) openDetail(detailFromArea);
+  else showScreen('dashboard');
+}
+
+async function parseWithClaude(text, area) {
+  const preview = document.getElementById('chat-preview');
+  preview.className = 'chat-preview show';
+  preview.innerHTML = '<div class="preview-label">Parsing…</div><span style="color:var(--text-secondary);font-size:13px;">Thinking…</span>';
+  document.getElementById('chat-save-btn').disabled = true;
+  const prompt = `The user reflected on their "${area}" life area (Designing Your Life framework). Extract and return ONLY valid JSON, no markdown:
+{"bullets":["observation 1","observation 2"],"reflection":"one sentence overall reflection","percentage":number 0-100}
+User text: "${text.replace(/"/g,"'")}"`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = (data.content||[]).map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    chatParsed = JSON.parse(raw);
+    preview.innerHTML = `<div class="preview-label">Parsed — review before saving</div>
+      <div style="margin-bottom:8px;line-height:1.8;">${chatParsed.bullets.map(b=>`• ${b}`).join('<br>')}</div>
+      <div style="font-style:italic;border-top:0.5px solid var(--border);padding-top:6px;margin-top:4px;font-size:13px;">${chatParsed.reflection}</div>
+      <div style="font-weight:500;margin-top:8px;font-size:14px;">Gauge: ${chatParsed.percentage}%</div>`;
+    document.getElementById('chat-save-btn').disabled = false;
+  } catch(e) {
+    preview.innerHTML = '<div class="preview-label" style="color:#D4537E;">Could not parse. Try again or use manual entry.</div>';
+  }
+}
+
+document.getElementById('login-btn').onclick = async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const msg = document.getElementById('login-msg');
+  if (!email) { msg.textContent = 'Enter your email.'; msg.className = 'msg err'; return; }
+  msg.textContent = 'Sending…'; msg.className = 'msg';
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/otp', {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: true })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.msg || data.error_description || 'Error sending link');
+    document.getElementById('check-email-addr').textContent = email;
+    showScreen('check-email');
+  } catch(e) { msg.textContent = e.message; msg.className = 'msg err'; }
+};
+
+document.getElementById('back-to-login').onclick = () => showScreen('login');
+document.getElementById('detail-back').onclick = () => { detailFromArea=null; showScreen('dashboard'); };
+document.getElementById('new-back').onclick = () => showScreen('dashboard');
+document.getElementById('new-entry-btn').onclick = openNew;
+
+document.getElementById('logout-btn').onclick = async () => {
+  try {
+    await fetch(SUPABASE_URL + '/auth/v1/logout', {
+      method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + accessToken }
+    });
+  } catch(e) {}
+  currentUser = null; accessToken = null; entries = [];
+  sessionStorage.removeItem('dyl_session');
+  showScreen('login');
+};
+
+document.getElementById('manual-slider').oninput = function() {
+  document.getElementById('manual-slider-val').textContent = this.value + '%';
+  document.getElementById('manual-pct-label').textContent = this.value + '%';
+};
+document.getElementById('edit-slider').oninput = function() {
+  document.getElementById('edit-slider-val').textContent = this.value + '%';
+  document.getElementById('edit-pct-label').textContent = this.value + '%';
+};
+
+document.getElementById('manual-save-btn').onclick = async () => {
+  const bullets = document.getElementById('manual-bullets').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const reflection = document.getElementById('manual-reflection').value.trim();
+  const pct = parseInt(document.getElementById('manual-slider').value);
+  await saveEntry(currentArea, bullets, reflection, pct);
+};
+
+document.getElementById('edit-save-btn').onclick = async () => {
+  const bullets = document.getElementById('edit-bullets').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const reflection = document.getElementById('edit-reflection').value.trim();
+  const pct = parseInt(document.getElementById('edit-slider').value);
+  await updateEntry(editingId, bullets, reflection, pct);
+};
+
+document.getElementById('edit-back').onclick = () => {
+  if (detailFromArea) openDetail(detailFromArea);
+  else showScreen('dashboard');
+};
+
+document.getElementById('chat-send-btn').onclick = async () => {
+  const text = document.getElementById('chat-text').value.trim();
+  if (text) await parseWithClaude(text, currentArea);
+};
+
+document.getElementById('chat-save-btn').onclick = async () => {
+  if (chatParsed) await saveEntry(currentArea, chatParsed.bullets, chatParsed.reflection, chatParsed.percentage);
+};
+
+async function initSession() {
+  const hash = window.location.hash;
+  if (hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.replace('#',''));
+    const token = params.get('access_token');
+    const refresh = params.get('refresh_token');
+    if (token) {
+      try {
+        const res = await fetch(SUPABASE_URL + '/auth/v1/user', {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + token }
+        });
+        const user = await res.json();
+        if (user.id) {
+          currentUser = user; accessToken = token;
+          sessionStorage.setItem('dyl_session', JSON.stringify({ user, token, refresh }));
+          history.replaceState(null,'', window.location.pathname);
+          await loadEntries();
+          renderDashboard();
+          showScreen('dashboard');
+          return;
+        }
+      } catch(e) {}
+    }
+  }
+  const stored = sessionStorage.getItem('dyl_session');
+  if (stored) {
+    try {
+      const s = JSON.parse(stored);
+      currentUser = s.user; accessToken = s.token;
+      await loadEntries();
+      renderDashboard();
+      showScreen('dashboard');
+      return;
+    } catch(e) {}
+  }
+  showScreen('login');
+}
+
+initSession();
+</script>
+</body>
+</html>
